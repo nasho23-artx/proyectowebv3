@@ -1,0 +1,150 @@
+@page
+@model SistemaEvaluacionINEA.Pages.AlumnosModel
+@{
+    ViewData["Title"] = "Gestión de Alumnos";
+}
+
+<div class="card shadow-sm border-0 mb-4 fade-in">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-dark"><i class="fa-solid fa-users text-primary me-2"></i> Directorio de Alumnos</h5>
+        <button type="button" class="btn btn-primary rounded-pill btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#modalAlumno" onclick="nuevoAlumno()">
+            <i class="fa-solid fa-plus me-1"></i> Registrar Alumno
+        </button>
+    </div>
+    <div class="card-body">
+        <!-- Tabla responsiva -->
+        <table id="tblAlumnos" class="table table-hover dt-responsive nowrap w-100 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre Completo</th>
+                    <th>CURP</th>
+                    <th>Nivel</th>
+                    <th>Fecha Registro</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var alumno in Model.ListaAlumnos)
+                {
+                    <tr>
+                        <td>@alumno.IdAlumno</td>
+                        <td class="fw-bold">@alumno.NombreCompleto</td>
+                        <td><span class="badge bg-light text-dark border">@alumno.CURP</span></td>
+                        <td>@alumno.NombreNivel</td>
+                        <td>@alumno.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">
+                            <!-- Botón para editar -->
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-circle me-1 btn-edit" 
+                                data-id="@alumno.IdAlumno" 
+                                data-nombre="@alumno.NombreCompleto" 
+                                data-curp="@alumno.CURP" 
+                                data-idnivel="@alumno.IdNivel" 
+                                title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Bootstrap para Formulario -->
+<div class="modal fade" id="modalAlumno" tabindex="-1" aria-labelledby="modalAlumnoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form method="post">
+                <div class="modal-header bg-light border-bottom-0 rounded-top-4">
+                    <h5 class="modal-title fw-bold" id="modalAlumnoLabel"><i class="fa-solid fa-user-pen text-primary me-2"></i> Datos del Alumno</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" asp-for="IdAlumno" id="hfIdAlumno" />
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nombre Completo</label>
+                        <input type="text" asp-for="NombreCompleto" id="txtNombre" class="form-control" placeholder="Ej. Juan Pérez" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">CURP</label>
+                        <input type="text" asp-for="CURP" id="txtCurp" class="form-control" placeholder="18 caracteres alfanuméricos" maxlength="18" required />
+                        <div class="form-text">Se validará el formato de la CURP.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nivel Asignado</label>
+                        <select asp-for="IdNivel" id="ddlNivel" class="form-select" required>
+                            <option value="">Seleccione un nivel...</option>
+                            <option value="1">Inicial</option>
+                            <option value="2">Intermedio</option>
+                            <option value="3">Avanzado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary rounded-pill shadow-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary rounded-pill shadow-sm" onclick="return validarFormulario();">
+                        <i class="fa-solid fa-save me-1"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section ScriptContent {
+    <script>
+        function nuevoAlumno() {
+            document.getElementById('hfIdAlumno').value = "0";
+            document.getElementById('txtNombre').value = "";
+            document.getElementById('txtCurp').value = "";
+            document.getElementById('ddlNivel').value = "";
+        }
+
+        function editarAlumno(id, nombre, curp, idNivel) {
+            document.getElementById('hfIdAlumno').value = id;
+            document.getElementById('txtNombre').value = nombre;
+            document.getElementById('txtCurp').value = curp;
+            document.getElementById('ddlNivel').value = idNivel;
+            var modal = new bootstrap.Modal(document.getElementById('modalAlumno'));
+            modal.show();
+        }
+
+        function validarFormulario() {
+            var curp = document.getElementById('txtCurp').value.trim();
+            if (curp.length !== 18) {
+                showWarningAlert("Validación", "La CURP debe tener exactamente 18 caracteres.");
+                return false;
+            }
+            return true;
+        }
+
+        $(document).ready(function() {
+            $('#tblAlumnos').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json"
+                },
+                "pageLength": 10,
+                "ordering": true,
+                "info": true
+            });
+
+            $('#tblAlumnos').on('click', '.btn-edit', function() {
+                var id = $(this).data('id');
+                var nombre = $(this).data('nombre');
+                var curp = $(this).data('curp');
+                var idNivel = $(this).data('idnivel');
+                editarAlumno(id, nombre, curp, idNivel);
+            });
+            
+            @if(Model.SuccessMessage != null)
+            {
+                <text>showSuccessAlert('¡Éxito!', '@Model.SuccessMessage');</text>
+            }
+            @if(Model.ErrorMessage != null)
+            {
+                <text>showErrorAlert('Error', '@Model.ErrorMessage');</text>
+            }
+        });
+    </script>
+}

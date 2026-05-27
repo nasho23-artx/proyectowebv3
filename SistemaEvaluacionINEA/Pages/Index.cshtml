@@ -1,0 +1,64 @@
+@page
+@model SistemaEvaluacionINEA.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <div class="row fade-in">
+        <div class="col-12 mb-4">
+            <h2 class="fw-bold text-dark">Panel de Control <span class="text-primary">Administrativo</span></h2>
+            <p class="text-secondary">Bienvenido al Sistema de Evaluación Digital del INEA Tamazunchale.</p>
+        </div>
+    </div>
+
+    <div class="row g-4 fade-in">
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0 border-start border-primary border-4 hover-shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title fw-bold text-dark mb-0">Gestión de Alumnos</h5>
+                        <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fa-solid fa-users fa-xl"></i>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted mb-4">Altas, bajas, modificaciones y consultas del padrón de alumnos.</p>
+                    <a href="~/Alumnos" class="btn btn-outline-primary rounded-pill w-100">Ir a Alumnos <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0 border-start border-success border-4 hover-shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title fw-bold text-dark mb-0">Banco de Exámenes</h5>
+                        <div class="bg-success bg-opacity-10 text-success p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fa-solid fa-file-signature fa-xl"></i>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted mb-4">Administración de preguntas, respuestas y configuraciones de evaluaciones.</p>
+                    <a href="~/Examenes" class="btn btn-outline-success rounded-pill w-100">Ir a Exámenes <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row justify-content-center fade-in mt-5">
+        <div class="col-md-8 text-center">
+            <div class="bg-white p-5 rounded-4 shadow-sm border">
+                <div class="bg-light text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 100px; height: 100px;">
+                    <i class="fa-solid fa-user-graduate fa-3x"></i>
+                </div>
+                <h2 class="fw-bold text-dark mb-3">Bienvenido, @User.Identity.Name</h2>
+                <p class="text-secondary fs-5 mb-4">Estás ingresando al portal de aplicación de exámenes del INEA.</p>
+                <a href="~/AplicacionExamen" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm fw-bold">
+                    <i class="fa-solid fa-play me-2"></i> Comenzar Examen Asignado
+                </a>
+            </div>
+        </div>
+    </div>
+}
